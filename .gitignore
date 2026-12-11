@@ -1,0 +1,26 @@
+# ===== Back-end (Spring Boot / Maven) =====
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+
+# ===== Front-end (Angular) =====
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ===== Système =====
+.DS_Store
+Thumbs.db
+
+# ===== Secrets et configuration locale =====
+.env
+*.env.local
+application-local.properties
