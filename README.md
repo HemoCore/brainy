@@ -21,3 +21,44 @@ Plateforme d’apprentissage adaptatif qui propose des parcours personnalisés s
 ## Documentation
 Architecture, modèle de données et contrat d'API : voir [CONCEPTION.md](CONCEPTION.md).
 
+## Prérequis
+
+- JDK 25
+- Node.js (version LTS) et Angular CLI : `npm install -g @angular/cli`
+- Docker Desktop
+
+## Lancer le projet
+
+### 1. Base de données (PostgreSQL avec Docker)
+
+Depuis la racine du projet :
+
+```bash
+docker compose up -d
+```
+
+### 2. Back-end (Spring Boot)
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+L'API est disponible sur `http://localhost:8080/api`.
+Les tables et les données de démonstration sont recréées à chaque démarrage.
+
+### 3. Front-end (Angular)
+
+```bash
+cd frontend
+npm install
+ng serve
+```
+
+L'application est disponible sur `http://localhost:4200`.
+
+### Arrêter le projet
+
+```bash
+docker compose down
+```
