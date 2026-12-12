@@ -1,0 +1,193 @@
+# Conception — Sprint 1 
+
+Ce document décrit l'architecture du back-end, le modèle de données et le contrat d'API du MVP.
+
+
+**Langue** : tout le code est en anglais (classes, attributs, tables, colonnes, champs JSON, endpoints).
+Seules les données affichées à l'utilisateur et la documentation sont en français.
+
+## 1. Architecture du back-end
+
+Le back-end suit une architecture hexagonale (ports et adaptateurs) dans `com.brainy.backend`.
+
+| Couche | Package | Contenu |
+| --- | --- | --- |
+| Domaine | `domain.model` | Objets métier en Java pur (aucune annotation JPA ni Spring) |
+| Domaine | `domain.port` | Interfaces des repositories (ports de sortie) |
+| Domaine | `domain.service` | Logique métier pure, dont l'algorithme du parcours |
+| Application | `application.usecase` | Un cas d'utilisation par action utilisateur |
+| Infrastructure | `infrastructure.persistence.entity` | Entités JPA (tables) |
+| Infrastructure | `infrastructure.persistence.springdata` | Interfaces Spring Data (`JpaRepository`) |
+| Infrastructure | `infrastructure.persistence.adapter` | Implémentations des ports, avec `toDomain()` / `toEntity()` |
+| Infrastructure | `infrastructure.config` | Configuration technique (CORS…) |
+| Présentation | `presentation.controller` | Endpoints REST |
+| Présentation | `presentation.dto` | Objets JSON échangés avec Angular |
+
+**Règle de dépendance** : présentation → application → domaine ← infrastructure.
+Le domaine ne dépend de rien ; l'infrastructure implémente les ports du domaine.
+
+**Convention de nommage** (exemple avec `Domain`, à reproduire pour chaque concept) :
+
+| Rôle | Nom |
+| --- | --- |
+| Objet métier | `Domain` |
+| Port | `DomainRepository` |
+| Entité JPA | `DomainEntity` |
+| Spring Data | `SpringDataDomainRepository` |
+| Adaptateur | `JpaDomainRepository` |
+| DTO | `DomainDto` |
+
+**Classes prévues pour le Sprint 1** :
+
+| Concept | Objet métier | Cas d'utilisation | Contrôleur |
+| --- | --- | --- | --- |
+| Catalogue (US04) | `Domain`, `Skill` | `GetCatalog` | `CatalogController` |
+| Profil (US02) | `User` | `GetProfile`, `UpdateProfile` | `ProfileController` |
+| Objectif (US03) | `Goal` | `SetGoal` | `GoalController` |
+| Parcours (US07) | `LearningPath` | `GenerateLearningPath` | `LearningPathController` |
+| Cours (US08) | `Course` | `GetCourse` | `CourseController` |
+
+L'algorithme du parcours est dans `domain.service.LearningPathGenerator`.
+Le fil complet `GET /api/domains` sert d'exemple de référence pour toutes les couches.
+
+## 2. Modèle de données
+
+```text
+                            skill_prerequisite
+                        ┌────────────────────────┐
+                        │ skill_id        (FK)   │
+                        │ prerequisite_id (FK)   │
+                        └───────────┬────────────┘
+                                    │ *  (une compétence a des
+                                    │ 1   compétences prérequises)
+┌──────────────┐ 1    * ┌───────────┴────────────┐ 1    * ┌────────────────────┐
+│ domain       ├────────┤ skill                  ├────────┤ course             │
+├──────────────┤        ├────────────────────────┤        ├────────────────────┤
+│ id           │        │ id                     │        │ id                 │
+│ name         │        │ name                   │        │ title              │
+└──────────────┘        │ description            │        │ content            │
+                        │ domain_id (FK)         │        │ skill_id (FK)      │
+                        └─────┬─────────────┬────┘        └────────────────────┘
+                              │ 1           │ 1
+                              │ *           │ *
+┌─────────────────────────────┴──┐   ┌──────┴──────────────┐
+│ user_skill                     │   │ goal                │
+├────────────────────────────────┤   ├─────────────────────┤
+│ user_id  (FK)                  │   │ id                  │
+│ skill_id (FK)                  │   │ user_id  (FK)       │
+└───────────────┬────────────────┘   │ skill_id (FK)       │
+                │ *                  └──────┬──────────────┘
+                │ 1                         │ 0..1
+                │     ┌──────────────┐      │ 1
+                └─────┤ app_user     ├──────┘
+                      ├──────────────┤
+                      │ id           │
+                      │ name         │
+                      └──────────────┘
+```
+
+Lecture : `1    *` signifie « un … pour plusieurs … ». Par exemple, un domaine contient plusieurs compétences, et un utilisateur a au plus un objectif (`0..1`).
+
+| Table | Colonnes | Classe Java | Remarques |
+| --- | --- | --- | --- |
+| `domain` | `id`, `name` | `Domain` | Domaine d'apprentissage |
+| `skill` | `id`, `name`, `description`, `domain_id` | `Skill` | Une compétence appartient à un domaine |
+| `skill_prerequisite` | `skill_id`, `prerequisite_id` | — | Relation `@ManyToMany` de `Skill` vers elle-même |
+| `course` | `id`, `title`, `content`, `skill_id` | `Course` | Contenu textuel pour le MVP |
+| `app_user` | `id`, `name` | `User` | Utilisateur de test d'id `1`, sans authentification |
+| `user_skill` | `user_id`, `skill_id` | — | Compétences déjà connues  |
+| `goal` | `id`, `user_id`, `skill_id` | `Goal` | Un seul objectif par utilisateur au Sprint 1  |
+
+La table des utilisateurs s'appelle `app_user` et non `user`, car `user` est un mot réservé de PostgreSQL :
+dans `UserEntity`, utiliser `@Table(name = "app_user")`.
+
+Les données de démonstration sont chargées par `src/main/resources/data.sql` à chaque démarrage
+(`ddl-auto=create-drop`). Le passage à des migrations Flyway est prévu plus tard (BR-46).
+
+## 3. Contrat d'API
+
+URL de base : `http://localhost:8080/api`. Toutes les réponses sont en JSON.
+Sans authentification, `user` désigne toujours l'utilisateur de test (id `1`).
+
+### US04 — Catalogue
+
+`GET /domains`
+
+```json
+[{ "id": 1, "name": "Développement web" }]
+```
+
+`GET /domains/{id}/skills`
+
+```json
+[{ "id": 3, "name": "JavaScript", "description": "Bases du langage", "prerequisiteIds": [1, 2] }]
+```
+
+###  Profil
+
+`GET /user/skills` : compétences déjà connues.
+
+```json
+[{ "id": 1, "name": "HTML" }, { "id": 2, "name": "CSS" }]
+```
+
+`PUT /user/skills` : remplace la sélection et renvoie la nouvelle liste.
+
+```json
+{ "skillIds": [1, 2] }
+```
+
+### Objectif
+
+`GET /user/goal` : renvoie l'objectif, ou `204 No Content` s'il n'y en a pas.
+
+```json
+{ "skillId": 5, "skillName": "Angular" }
+```
+
+`PUT /user/goal` : définit ou remplace l'objectif et le renvoie.
+
+```json
+{ "skillId": 5 }
+```
+
+###  Parcours
+
+`GET /user/learning-path` : calcule le parcours à partir des compétences connues et de l'objectif.
+
+```json
+{
+  "goal": { "id": 5, "name": "Angular" },
+  "goalReached": false,
+  "steps": [
+    { "order": 1, "skillId": 3, "name": "JavaScript" },
+    { "order": 2, "skillId": 4, "name": "TypeScript" },
+    { "order": 3, "skillId": 5, "name": "Angular" }
+  ]
+}
+```
+
+Si aucun objectif n'est défini : `409 Conflict`. Si l'objectif est déjà atteint : `goalReached: true` et `steps` vide.
+
+### US08 — Cours
+
+`GET /skills/{id}/courses`
+
+```json
+[{ "id": 7, "title": "Introduction à JavaScript" }]
+```
+
+`GET /courses/{id}`
+
+```json
+{ "id": 7, "title": "Introduction à JavaScript", "content": "…", "skillId": 3 }
+```
+
+### Codes d'erreur
+
+| Code | Cas |
+| --- | --- |
+| `400 Bad Request` | Corps de requête invalide (identifiant manquant…) |
+| `404 Not Found` | Domaine, compétence ou cours inexistant |
+| `409 Conflict` | Parcours demandé sans objectif défini |
+ 

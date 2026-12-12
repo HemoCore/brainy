@@ -18,3 +18,6 @@ Plateforme d’apprentissage adaptatif qui propose des parcours personnalisés s
 - Une branche par story, nommée avec la clé Jira (ex. `feature/BR-12-catalogue`)
 - Pull Request vers `develop`, relue par un autre membre
 
+## Documentation
+Architecture, modèle de données et contrat d'API : voir [CONCEPTION.md](CONCEPTION.md).
+
