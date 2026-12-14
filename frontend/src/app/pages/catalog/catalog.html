@@ -1,0 +1,43 @@
+<main class="catalog">
+  <h1>Catalogue</h1>
+  <p class="intro">Choisissez un domaine pour découvrir ses compétences.</p>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <nav class="domains" aria-label="Domaines">
+    @for (domain of domains(); track domain.id) {
+      <button
+        type="button"
+        [class.active]="domain.id === selectedDomain()?.id"
+        (click)="selectDomain(domain)">
+        {{ domain.name }}
+      </button>
+    }
+  </nav>
+
+  @if (selectedDomain(); as domain) {
+    <section>
+      <h2>{{ domain.name }}</h2>
+
+      @if (loadingSkills()) {
+        <p>Chargement des compétences…</p>
+      } @else {
+        <ul class="skills">
+          @for (skill of skills(); track skill.id) {
+            <li>
+              <h3>{{ skill.name }}</h3>
+              <p>{{ skill.description }}</p>
+              @if (skill.prerequisiteIds.length > 0) {
+                <p class="prerequisites">Prérequis : {{ prerequisiteNames(skill) }}</p>
+              }
+            </li>
+          } @empty {
+            <li>Aucune compétence dans ce domaine.</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</main>
