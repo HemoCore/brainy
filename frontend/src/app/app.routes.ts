@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
-import {CatalogPage} from './pages/catalog/catalog';
+import { CatalogPage } from './pages/catalog/catalog';
+import { ProfilePage } from './pages/profile/profile';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'catalog', pathMatch: 'full' },
-  { path: 'catalog', component: CatalogPage }
+  { path: 'catalog', component: CatalogPage, title: 'Catalogue · Brainy' },
+  { path: 'profile', component: ProfilePage, title: 'Mon profil · Brainy' }
 ];
