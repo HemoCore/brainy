@@ -51,4 +51,12 @@ public class UserEntity {
     public Set<SkillEntity> getKnownSkills() {
         return knownSkills;
     }
+
+    /**
+     * Remplace toute la sélection : Hibernate met à jour la table "user_skill".
+     */
+    public void replaceKnownSkills(Set<SkillEntity> skills) {
+        knownSkills.clear();
+        knownSkills.addAll(skills);
+    }
 }
