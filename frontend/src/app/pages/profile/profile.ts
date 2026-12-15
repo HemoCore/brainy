@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { CatalogService } from '../../services/catalog.service';
 import { ProfileService } from '../../services/profile.service';
 import { Domain } from '../../models/domain';
 import { Skill } from '../../models/skill';
@@ -14,25 +14,19 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
   styleUrl: './profile.scss'
 })
 export class ProfilePage {
+  private readonly catalogService = inject(CatalogService);
   private readonly profileService = inject(ProfileService);
-  private readonly apiUrl = 'http://localhost:8080/api';
 
   /** Compétences enregistrées en base. */
   readonly knownSkills = this.profileService.knownSkillsResource();
 
-  readonly domains = httpResource<Domain[]>(() => `${this.apiUrl}/domains`, { defaultValue: [] });
+  readonly domains = this.catalogService.domainsResource();
 
   /** Premier domaine par défaut, puis celui choisi par l'apprenant. */
   readonly selectedDomainId = linkedSignal<number | null>(() => this.domains.value()[0]?.id ?? null);
 
   /** Recharge automatiquement les compétences quand le domaine sélectionné change. */
-  readonly skills = httpResource<Skill[]>(
-    () => {
-      const domainId = this.selectedDomainId();
-      return domainId === null ? undefined : `${this.apiUrl}/domains/${domainId}/skills`;
-    },
-    { defaultValue: [] }
-  );
+  readonly skills = this.catalogService.skillsOfDomainResource(this.selectedDomainId);
 
   /** Sélection en cours d'édition : repart de ce qui est enregistré à chaque rechargement. */
   readonly selection = linkedSignal<UserSkill[]>(() => this.knownSkills.value());

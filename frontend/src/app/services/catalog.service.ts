@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Domain } from '../models/domain';
 import { Skill } from '../models/skill';
@@ -15,5 +15,21 @@ export class CatalogService {
 
   getSkillsOfDomain(domainId: number): Observable<Skill[]> {
     return this.http.get<Skill[]>(`${this.apiUrl}/domains/${domainId}/skills`);
+  }
+
+  /** Domaines en lecture réactive (à créer dans un contexte d'injection). */
+  domainsResource() {
+    return httpResource<Domain[]>(() => `${this.apiUrl}/domains`, { defaultValue: [] });
+  }
+
+  /** Compétences du domaine choisi, rechargées dès que domainId change ; rien n'est demandé tant qu'il vaut null. */
+  skillsOfDomainResource(domainId: () => number | null) {
+    return httpResource<Skill[]>(
+      () => {
+        const id = domainId();
+        return id === null ? undefined : `${this.apiUrl}/domains/${id}/skills`;
+      },
+      { defaultValue: [] }
+    );
   }
 }

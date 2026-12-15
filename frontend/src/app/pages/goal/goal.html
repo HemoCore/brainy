@@ -1,0 +1,98 @@
+<main class="goal">
+  <h1>Mon objectif</h1>
+  <p class="intro">Choisissez la compétence que vous voulez acquérir : votre parcours vous y mènera.</p>
+
+  @if (goal.error() || domains.error()) {
+    <p class="error" role="alert">
+      Impossible de charger votre objectif. Vérifiez que le back-end tourne sur le port 8080.
+    </p>
+  }
+
+  <section class="current" aria-live="polite">
+    @if (goal.isLoading()) {
+      <p>Chargement de votre objectif…</p>
+    } @else if (selected(); as selected) {
+      <p>
+        Objectif {{ hasChanges() ? 'choisi' : 'actuel' }} : <strong>{{ selected.skillName }}</strong>
+      </p>
+      @if (selectedIsKnown()) {
+        <p class="warning">
+          Vous avez déjà déclaré maîtriser {{ selected.skillName }} : votre parcours sera vide.
+          Choisissez plutôt une compétence à acquérir.
+        </p>
+      }
+    } @else {
+      <p class="empty">Aucun objectif défini pour l'instant.</p>
+    }
+  </section>
+
+  <nav class="domains" aria-label="Domaines">
+    @for (domain of domains.value(); track domain.id) {
+      <button
+        type="button"
+        [class.active]="domain.id === selectedDomainId()"
+        [attr.aria-pressed]="domain.id === selectedDomainId()"
+        (click)="selectDomain(domain)">
+        {{ domain.name }}
+      </button>
+    }
+  </nav>
+
+  @if (skills.isLoading()) {
+    <p>Chargement des compétences…</p>
+  } @else if (skills.error()) {
+    <p class="error" role="alert">Impossible de charger les compétences de ce domaine.</p>
+  } @else {
+    <ul class="skills" role="radiogroup" aria-label="Compétence visée">
+      @for (skill of skills.value(); track skill.id) {
+        <li [class.chosen]="selected()?.skillId === skill.id">
+          <label>
+            <input
+              type="radio"
+              name="goal"
+              [attr.aria-label]="skill.name"
+              [checked]="selected()?.skillId === skill.id"
+              (change)="choose(skill)" />
+            <span>
+              <strong>
+                {{ skill.name }}
+                @if (knownIds().has(skill.id)) {
+                  <em class="badge">Déjà acquise</em>
+                }
+              </strong>
+              <small>{{ skill.description }}</small>
+              @if (skill.prerequisiteIds.length > 0) {
+                <small class="prerequisites">Prérequis : {{ prerequisiteNames(skill) }}</small>
+              }
+            </span>
+          </label>
+        </li>
+      } @empty {
+        <li>Aucune compétence dans ce domaine.</li>
+      }
+    </ul>
+  }
+
+  <footer class="actions">
+    <button
+      type="button"
+      class="primary"
+      [disabled]="!hasChanges() || saveStatus() === 'saving'"
+      (click)="save()">
+      {{ saveStatus() === 'saving' ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+    <button type="button" [disabled]="!hasChanges() || saveStatus() === 'saving'" (click)="cancel()">
+      Annuler
+    </button>
+
+    <p class="status" aria-live="polite">
+      @switch (saveStatus()) {
+        @case ('saved') { Objectif enregistré. }
+        @case ('error') { <span class="error">L'enregistrement a échoué, réessayez.</span> }
+        @default {
+          @if (hasChanges()) { Modification non enregistrée. }
+        }
+      }
+    </p>
+  </footer>
+</main>
