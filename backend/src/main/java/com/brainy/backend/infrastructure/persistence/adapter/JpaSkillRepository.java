@@ -7,6 +7,7 @@ import com.brainy.backend.infrastructure.persistence.springdata.SpringDataSkillR
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -24,6 +25,13 @@ public class JpaSkillRepository implements SkillRepository {
     @Override
     public List<Skill> findByDomainId(Long domainId) {
         return springData.findByDomainIdOrderByNameAsc(domainId).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Skill> findAllById(Collection<Long> ids) {
+        return springData.findAllById(ids).stream()
                 .map(this::toDomain)
                 .toList();
     }

@@ -1,0 +1,61 @@
+package com.brainy.backend.application.usecase;
+
+import com.brainy.backend.domain.model.Skill;
+import com.brainy.backend.domain.model.User;
+import com.brainy.backend.domain.port.SkillRepository;
+import com.brainy.backend.domain.port.UserRepository;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Faux repositories en mémoire : les cas d'utilisation se testent sans base ni Spring.
+ */
+final class InMemoryRepositories {
+
+    private InMemoryRepositories() {
+    }
+
+    static final class Users implements UserRepository {
+        private final Map<Long, User> users = new HashMap<>();
+
+        Users with(User user) {
+            users.put(user.id(), user);
+            return this;
+        }
+
+        @Override
+        public Optional<User> findById(Long id) {
+            return Optional.ofNullable(users.get(id));
+        }
+
+        @Override
+        public User save(User user) {
+            users.put(user.id(), user);
+            return user;
+        }
+    }
+
+    static final class Skills implements SkillRepository {
+        private final Map<Long, Skill> skills = new HashMap<>();
+
+        Skills with(Long id, String name) {
+            skills.put(id, new Skill(id, name, "", 1L, Set.of()));
+            return this;
+        }
+
+        @Override
+        public List<Skill> findByDomainId(Long domainId) {
+            return skills.values().stream().filter(skill -> skill.domainId().equals(domainId)).toList();
+        }
+
+        @Override
+        public List<Skill> findAllById(Collection<Long> ids) {
+            return ids.stream().map(skills::get).filter(skill -> skill != null).toList();
+        }
+    }
+}
