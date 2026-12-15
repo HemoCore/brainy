@@ -33,6 +33,11 @@ public class GoalEntity {
         // Constructeur vide exigé par JPA
     }
 
+    public GoalEntity(UserEntity user, SkillEntity skill) {
+        this.user = user;
+        this.skill = skill;
+    }
+
     public Long getId() {
         return id;
     }
@@ -43,5 +48,9 @@ public class GoalEntity {
 
     public SkillEntity getSkill() {
         return skill;
+    }
+
+    public void changeSkill(SkillEntity skill) {
+        this.skill = skill;
     }
 }

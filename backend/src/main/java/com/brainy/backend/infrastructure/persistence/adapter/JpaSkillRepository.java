@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -34,6 +35,11 @@ public class JpaSkillRepository implements SkillRepository {
         return springData.findAllById(ids).stream()
                 .map(this::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Optional<Skill> findById(Long id) {
+        return springData.findById(id).map(this::toDomain);
     }
 
     private Skill toDomain(SkillEntity entity) {
