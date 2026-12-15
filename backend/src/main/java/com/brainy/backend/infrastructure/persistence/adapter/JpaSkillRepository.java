@@ -42,6 +42,13 @@ public class JpaSkillRepository implements SkillRepository {
         return springData.findById(id).map(this::toDomain);
     }
 
+    @Override
+    public List<Skill> findAll() {
+        return springData.findAll().stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
     private Skill toDomain(SkillEntity entity) {
         Set<Long> prerequisiteIds = entity.getPrerequisites().stream()
                 .map(SkillEntity::getId)

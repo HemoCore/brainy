@@ -64,6 +64,11 @@ final class InMemoryRepositories {
         public Optional<Skill> findById(Long id) {
             return Optional.ofNullable(skills.get(id));
         }
+
+        @Override
+        public List<Skill> findAll() {
+            return List.copyOf(skills.values());
+        }
     }
 
     static final class Goals implements GoalRepository {
