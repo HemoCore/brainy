@@ -15,10 +15,10 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should link to the catalog and the profile', async () => {
+  it('should link to the catalog, the profile and the goal', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav a')];
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/catalog', '/profile']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/catalog', '/profile', '/goal']);
   });
 });

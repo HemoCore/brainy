@@ -1,7 +1,9 @@
 package com.brainy.backend.application.usecase;
 
+import com.brainy.backend.domain.model.Goal;
 import com.brainy.backend.domain.model.Skill;
 import com.brainy.backend.domain.model.User;
+import com.brainy.backend.domain.port.GoalRepository;
 import com.brainy.backend.domain.port.SkillRepository;
 import com.brainy.backend.domain.port.UserRepository;
 
@@ -56,6 +58,31 @@ final class InMemoryRepositories {
         @Override
         public List<Skill> findAllById(Collection<Long> ids) {
             return ids.stream().map(skills::get).filter(skill -> skill != null).toList();
+        }
+
+        @Override
+        public Optional<Skill> findById(Long id) {
+            return Optional.ofNullable(skills.get(id));
+        }
+    }
+
+    static final class Goals implements GoalRepository {
+        private final Map<Long, Goal> goalsByUser = new HashMap<>();
+
+        Goals with(Goal goal) {
+            goalsByUser.put(goal.userId(), goal);
+            return this;
+        }
+
+        @Override
+        public Optional<Goal> findByUserId(Long userId) {
+            return Optional.ofNullable(goalsByUser.get(userId));
+        }
+
+        @Override
+        public Goal save(Goal goal) {
+            goalsByUser.put(goal.userId(), goal);
+            return goal;
         }
     }
 }

@@ -1,0 +1,25 @@
+.goal { max-width: 48rem; margin: 3rem auto; padding: 0 1.5rem; font-family: system-ui, sans-serif; }
+.intro, .empty { color: #555; }
+.error { color: #b00020; }
+.warning { padding: 0.6rem 0.8rem; border-left: 3px solid #b26a00; background: #fff6e5; color: #6b4000; }
+
+.current p { margin: 0.4rem 0; }
+
+.domains { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0; }
+.domains button { padding: 0.6rem 1rem; border: 1px solid #bbb; border-radius: 999px; background: #fff; font: inherit; cursor: pointer; }
+.domains button.active { background: #1f3a5f; border-color: #1f3a5f; color: #fff; }
+
+.skills { list-style: none; padding: 0; }
+.skills li { border-bottom: 1px solid #ddd; }
+.skills li.chosen { background: #f2f6fb; }
+.skills label { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.9rem 0.5rem; cursor: pointer; }
+.skills input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; accent-color: #1f3a5f; }
+.skills span { display: flex; flex-direction: column; gap: 0.2rem; }
+.skills small { color: #555; font-size: 0.9rem; }
+.badge { margin-left: 0.4rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #e3f1e6; color: #1e5b2b; font-size: 0.8rem; font-style: normal; font-weight: 500; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.5rem; }
+.actions button { padding: 0.6rem 1.2rem; border: 1px solid #bbb; border-radius: 0.4rem; background: #fff; font: inherit; cursor: pointer; }
+.actions button.primary { background: #1f3a5f; border-color: #1f3a5f; color: #fff; }
+.actions button:disabled { opacity: 0.5; cursor: default; }
+.status { margin: 0; color: #555; }
