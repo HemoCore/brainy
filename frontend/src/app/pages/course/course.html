@@ -1,0 +1,17 @@
+<main class="course">
+  <a routerLink="/learning-path" class="back">← Mon parcours</a>
+
+  @if (notFound()) {
+    <p class="error" role="alert">Ce cours n'existe pas.</p>
+  } @else if (course.error()) {
+    <p class="error" role="alert">Impossible de charger ce cours.</p>
+  } @else if (course.hasValue()) {
+    @let current = course.value();
+    <article>
+      <h1>{{ current.title }}</h1>
+      <p class="content">{{ current.content }}</p>
+    </article>
+  } @else {
+    <p>Chargement du cours…</p>
+  }
+</main>
