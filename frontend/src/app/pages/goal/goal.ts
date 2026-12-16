@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CatalogService } from '../../services/catalog.service';
 import { GoalService } from '../../services/goal.service';
