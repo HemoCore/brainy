@@ -13,4 +13,7 @@ public interface SkillRepository {
     List<Skill> findAllById(Collection<Long> ids);
 
     Optional<Skill> findById(Long id);
+
+    /** Toutes les compétences, pour parcourir le graphe des prérequis. */
+    List<Skill> findAll();
 }

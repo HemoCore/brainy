@@ -1,0 +1,48 @@
+<main class="learning-path">
+  <div class="heading">
+    <h1>Mon parcours</h1>
+    <button type="button" class="recompute" [disabled]="path.isLoading()" (click)="recompute()">
+      {{ path.isLoading() ? 'Calcul…' : 'Recalculer' }}
+    </button>
+  </div>
+  <p class="intro">
+    Les compétences à acquérir, dans l'ordre, pour atteindre votre objectif.
+    Celles que vous maîtrisez déjà sont exclues.
+  </p>
+
+  @if (noGoal()) {
+    <p class="notice" role="status">
+      Vous n'avez pas encore d'objectif.
+      <a routerLink="/goal">Définissez d'abord un objectif</a> pour générer votre parcours.
+    </p>
+  } @else if (path.error()) {
+    <p class="error" role="alert">
+      Impossible de calculer votre parcours. Vérifiez que le back-end tourne sur le port 8080.
+    </p>
+  } @else if (path.hasValue()) {
+    @let result = path.value();
+    <p class="goal">Objectif : <strong>{{ result.goal.name }}</strong></p>
+
+    @if (result.goalReached) {
+      <p class="success" role="status">
+        Vous maîtrisez déjà {{ result.goal.name }} : objectif atteint !
+        <a routerLink="/goal">Choisir un nouvel objectif</a>
+      </p>
+    } @else {
+      <p class="count">{{ stepCount() }} pour y arriver :</p>
+      <ol class="steps">
+        @for (step of result.steps; track step.skillId) {
+          <li [class.final]="step.skillId === result.goal.id">
+            <span class="order" aria-hidden="true">{{ step.order }}</span>
+            <span class="name">{{ step.name }}</span>
+            @if (step.skillId === result.goal.id) {
+              <em class="badge">Objectif</em>
+            }
+          </li>
+        }
+      </ol>
+    }
+  } @else {
+    <p>Calcul de votre parcours…</p>
+  }
+</main>

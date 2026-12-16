@@ -1,0 +1,19 @@
+.learning-path { max-width: 48rem; margin: 3rem auto; padding: 0 1.5rem; font-family: system-ui, sans-serif; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.intro, .count { color: #555; }
+.error { color: #b00020; }
+.notice { padding: 0.6rem 0.8rem; border-left: 3px solid #1f3a5f; background: #f2f6fb; }
+.success { padding: 0.6rem 0.8rem; border-left: 3px solid #1e5b2b; background: #e3f1e6; color: #1e5b2b; }
+.notice a, .success a { color: inherit; font-weight: 600; }
+
+.recompute { padding: 0.6rem 1.2rem; border: 1px solid #bbb; border-radius: 0.4rem; background: #fff; font: inherit; cursor: pointer; }
+.recompute:disabled { opacity: 0.5; cursor: default; }
+
+.steps { list-style: none; padding: 0; margin: 1rem 0 0; }
+.steps li { position: relative; display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 0; }
+/* Trait vertical reliant les étapes */
+.steps li:not(:last-child)::after { content: ''; position: absolute; left: 1rem; top: 2.6rem; bottom: -0.6rem; width: 2px; background: #c9d4e3; }
+.order { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: #e8eef6; color: #1f3a5f; font-weight: 600; }
+.final .order { background: #1f3a5f; color: #fff; }
+.name { font-weight: 500; }
+.badge { padding: 0.1rem 0.5rem; border-radius: 999px; background: #1f3a5f; color: #fff; font-size: 0.8rem; font-style: normal; }

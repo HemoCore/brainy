@@ -50,6 +50,11 @@ final class InMemoryRepositories {
             return this;
         }
 
+        Skills with(Skill skill) {
+            skills.put(skill.id(), skill);
+            return this;
+        }
+
         @Override
         public List<Skill> findByDomainId(Long domainId) {
             return skills.values().stream().filter(skill -> skill.domainId().equals(domainId)).toList();
@@ -63,6 +68,11 @@ final class InMemoryRepositories {
         @Override
         public Optional<Skill> findById(Long id) {
             return Optional.ofNullable(skills.get(id));
+        }
+
+        @Override
+        public List<Skill> findAll() {
+            return List.copyOf(skills.values());
         }
     }
 
