@@ -6,16 +6,8 @@ import { Skill } from '../models/skill';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
-  private readonly http = inject(HttpClient);
+
   private readonly apiUrl = 'http://localhost:8080/api';
-
-  getDomains(): Observable<Domain[]> {
-    return this.http.get<Domain[]>(`${this.apiUrl}/domains`);
-  }
-
-  getSkillsOfDomain(domainId: number): Observable<Skill[]> {
-    return this.http.get<Skill[]>(`${this.apiUrl}/domains/${domainId}/skills`);
-  }
 
   /** Domaines en lecture réactive (à créer dans un contexte d'injection). */
   domainsResource() {

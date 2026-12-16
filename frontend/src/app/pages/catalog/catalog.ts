@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {Component, computed, inject, linkedSignal} from '@angular/core';
 import { CatalogService } from '../../services/catalog.service';
 import { Domain } from '../../models/domain';
 import { Skill } from '../../models/skill';
@@ -11,41 +11,23 @@ import { Skill } from '../../models/skill';
 export class CatalogPage {
   private readonly catalogService = inject(CatalogService);
 
-  readonly domains = signal<Domain[]>([]);
-  readonly selectedDomain = signal<Domain | null>(null);
-  readonly skills = signal<Skill[]>([]);
-  readonly loadingSkills = signal(false);
-  readonly error = signal<string | null>(null);
-
-  private readonly skillNames = computed(
-    () => new Map(this.skills().map((skill) => [skill.id, skill.name]))
+  readonly domains = this.catalogService.domainsResource();
+  readonly selectedDomainId = linkedSignal<number | null>(() => this.domains.value()[0]?.id ?? null);
+  readonly selectedDomain = computed(
+    () => this.domains.value().find((domain) => domain.id === this.selectedDomainId()) ?? null
   );
 
-  constructor() {
-    this.catalogService.getDomains().subscribe({
-      next: (domains) => {
-        this.domains.set(domains);
-        if (domains.length > 0) {
-          this.selectDomain(domains[0]);
-        }
-      },
-      error: () => this.error.set('Impossible de charger le catalogue. Vérifiez que le back-end tourne sur le port 8080.')
-    });
-  }
+  /** Recharge automatiquement les compétences quand le domaine sélectionné change. */
+  readonly skills = this.catalogService.skillsOfDomainResource(this.selectedDomainId);
+
+  /** Associe chaque id de compétence à son nom, pour afficher les prérequis. */
+  private readonly skillNames = computed(
+    () => new Map(this.skills.value().map((skill) => [skill.id, skill.name]))
+  );
+
 
   selectDomain(domain: Domain): void {
-    this.selectedDomain.set(domain);
-    this.loadingSkills.set(true);
-    this.catalogService.getSkillsOfDomain(domain.id).subscribe({
-      next: (skills) => {
-        this.skills.set(skills);
-        this.loadingSkills.set(false);
-      },
-      error: () => {
-        this.error.set('Impossible de charger les compétences de ce domaine.');
-        this.loadingSkills.set(false);
-      }
-    });
+    this.selectedDomainId.set(domain.id);
   }
 
   prerequisiteNames(skill: Skill): string {

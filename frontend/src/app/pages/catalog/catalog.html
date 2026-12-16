@@ -2,15 +2,21 @@
   <h1>Catalogue</h1>
   <p class="intro">Choisissez un domaine pour découvrir ses compétences.</p>
 
-  @if (error()) {
-    <p class="error">{{ error() }}</p>
+
+  @if (domains.error()) {
+    <p class="error" role="alert">
+      Impossible de charger le catalogue. Vérifiez que le back-end tourne sur le port 8080.
+    </p>
+  } @else if (domains.isLoading()) {
+    <p>Chargement des domaines…</p>
   }
 
   <nav class="domains" aria-label="Domaines">
-    @for (domain of domains(); track domain.id) {
+    @for (domain of domains.value(); track domain.id) {
       <button
         type="button"
-        [class.active]="domain.id === selectedDomain()?.id"
+        [class.active]="domain.id === selectedDomainId()"
+        [attr.aria-pressed]="domain.id === selectedDomainId()"
         (click)="selectDomain(domain)">
         {{ domain.name }}
       </button>
@@ -21,11 +27,13 @@
     <section>
       <h2>{{ domain.name }}</h2>
 
-      @if (loadingSkills()) {
+      @if (skills.isLoading()) {
         <p>Chargement des compétences…</p>
+      } @else if (skills.error()) {
+        <p class="error" role="alert">Impossible de charger les compétences de ce domaine.</p>
       } @else {
         <ul class="skills">
-          @for (skill of skills(); track skill.id) {
+          @for (skill of skills.value(); track skill.id) {
             <li>
               <h3>{{ skill.name }}</h3>
               <p>{{ skill.description }}</p>

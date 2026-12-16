@@ -43,7 +43,7 @@ Le domaine ne dépend de rien ; l'infrastructure implémente les ports du domain
 | --- | --- | --- | --- |
 | Catalogue (US04) | `Domain`, `Skill` | `GetCatalog` | `CatalogController` |
 | Profil (US02) | `User` | `GetProfile`, `UpdateProfile` | `ProfileController` |
-| Objectif (US03) | `Goal` | `SetGoal` | `GoalController` |
+| Objectif (US03) | `Goal` | `GetGoal`, `SetGoal`  | `GoalController` |
 | Parcours (US07) | `LearningPath` | `GenerateLearningPath` | `LearningPathController` |
 | Cours (US08) | `Course` | `GetCourse` | `CourseController` |
 
@@ -183,11 +183,14 @@ Si aucun objectif n'est défini : `409 Conflict`. Si l'objectif est déjà attei
 { "id": 7, "title": "Introduction à JavaScript", "content": "…", "skillId": 3 }
 ```
 
-### Codes d'erreur
+### Codes de réponse
 
-| Code | Cas |
-| --- | --- |
-| `400 Bad Request` | Corps de requête invalide (identifiant manquant…) |
-| `404 Not Found` | Domaine, compétence ou cours inexistant |
-| `409 Conflict` | Parcours demandé sans objectif défini |
+Toutes les erreurs sont renvoyées au format `ProblemDetail` (champs `status`, `title`, `detail`).
+
+| Code | Cas | Origine |
+| --- | --- | --- |
+| `204 No Content` | Aucun objectif défini (`GET /user/goal`) : ce n'est pas une erreur | `GetGoal` renvoie un `Optional` vide |
+| `400 Bad Request` | Corps de requête invalide ou illisible (champ manquant, JSON mal formé) | `@Valid` sur les records de requête |
+| `404 Not Found` | Domaine, compétence, cours ou utilisateur inexistant | `ResourceNotFoundException` |
+| `409 Conflict` | Parcours demandé sans objectif défini | `GoalNotDefinedException` |
  
