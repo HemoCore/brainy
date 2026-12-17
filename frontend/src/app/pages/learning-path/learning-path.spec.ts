@@ -42,7 +42,10 @@ describe('LearningPathPage', () => {
   /** Texte de chaque étape, morceaux séparés par un espace (ex. « 1 JavaScript »). */
   const stepTexts = (element: HTMLElement) =>
     [...element.querySelectorAll('.steps li')].map((li) =>
-      [...li.children].map((part) => part.textContent?.trim()).join(' ')
+      [...li.children]
+        .filter((part) => !part.classList.contains('courses-link'))
+        .map((part) => part.textContent?.trim())
+        .join(' ')
     );
 
   it('shows a loading message until the path arrives', async () => {
@@ -118,5 +121,20 @@ describe('LearningPathPage', () => {
     await fixture.whenStable();
 
     expect(stepTexts(element)).toEqual(['1 Angular Objectif']);
+  });
+
+  it('links each step to the courses of its skill', async () => {
+    const { fixture, element } = create();
+    httpMock.expectOne(URL).flush(ANGULAR_PATH);
+    await fixture.whenStable();
+
+    const links = [...element.querySelectorAll('.steps .courses-link')].map((link) =>
+      link.getAttribute('href')
+    );
+    expect(links).toEqual([
+      '/skills/3/courses?name=JavaScript',
+      '/skills/4/courses?name=TypeScript',
+      '/skills/5/courses?name=Angular'
+    ]);
   });
 });

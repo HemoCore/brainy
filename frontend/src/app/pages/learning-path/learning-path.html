@@ -38,6 +38,12 @@
             @if (step.skillId === result.goal.id) {
               <em class="badge">Objectif</em>
             }
+            <a
+            class="courses-link"
+            [routerLink]="['/skills', step.skillId, 'courses']"
+            [queryParams]="{ name: step.name }">
+            Voir les cours
+          </a>
           </li>
         }
       </ol>
