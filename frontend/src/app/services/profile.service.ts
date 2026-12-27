@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { UserSkill } from '../models/user-skill';
+import { UserSkill } from '../core/profile/models/user-skill';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileService {

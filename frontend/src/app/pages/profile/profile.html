@@ -4,22 +4,22 @@
     Cochez les compétences que vous maîtrisez déjà : votre parcours d'apprentissage partira de là.
   </p>
 
-  @if (knownSkills.error() || domains.error()) {
+  @if (vm.loadError()) {
     <p class="error" role="alert">
       Impossible de charger votre profil. Vérifiez que le back-end tourne sur le port 8080.
     </p>
   }
 
   <section class="summary" aria-labelledby="summary-title">
-    <h2 id="summary-title">Compétences déclarées ({{ selection().length }})</h2>
-    @if (knownSkills.isLoading()) {
+    <h2 id="summary-title">Compétences déclarées ({{ vm.selection().length }})</h2>
+    @if (vm.knownSkillsLoading()) {
       <p>Chargement de votre profil…</p>
     } @else {
       <ul class="chips">
-        @for (skill of sortedSelection(); track skill.id) {
+        @for (skill of vm.sortedSelection(); track skill.id) {
           <li>
             {{ skill.name }}
-            <button type="button" (click)="toggle(skill)" [attr.aria-label]="'Retirer ' + skill.name">
+            <button type="button" (click)="vm.toggle(skill)" [attr.aria-label]="'Retirer ' + skill.name">
               ×
             </button>
           </li>
@@ -31,31 +31,31 @@
   </section>
 
   <nav class="domains" aria-label="Domaines">
-    @for (domain of domains.value(); track domain.id) {
+    @for (domain of vm.domains(); track domain.id) {
       <button
         type="button"
-        [class.active]="domain.id === selectedDomainId()"
-        [attr.aria-pressed]="domain.id === selectedDomainId()"
-        (click)="selectDomain(domain)">
+        [class.active]="domain.id === vm.selectedDomainId()"
+        [attr.aria-pressed]="domain.id === vm.selectedDomainId()"
+        (click)="vm.selectDomain(domain)">
         {{ domain.name }}
       </button>
     }
   </nav>
 
-  @if (skills.isLoading()) {
+  @if (vm.skillsLoading()) {
     <p>Chargement des compétences…</p>
-  } @else if (skills.error()) {
+  } @else if (vm.skillsError()) {
     <p class="error" role="alert">Impossible de charger les compétences de ce domaine.</p>
   } @else {
     <ul class="skills">
-      @for (skill of skills.value(); track skill.id) {
+      @for (skill of vm.skills(); track skill.id) {
         <li>
           <label>
             <input
               type="checkbox"
               [attr.aria-label]="skill.name"
-              [checked]="selectedIds().has(skill.id)"
-              (change)="toggle(skill)" />
+              [checked]="vm.selectedIds().has(skill.id)"
+              (change)="vm.toggle(skill)" />
             <span>
               <strong>{{ skill.name }}</strong>
               <small>{{ skill.description }}</small>
@@ -72,20 +72,23 @@
     <button
       type="button"
       class="primary"
-      [disabled]="!hasChanges() || saveStatus() === 'saving'"
-      (click)="save()">
-      {{ saveStatus() === 'saving' ? 'Enregistrement…' : 'Enregistrer' }}
+      [disabled]="!vm.hasChanges() || vm.saveStatus() === 'saving'"
+      (click)="vm.save()">
+      {{ vm.saveStatus() === 'saving' ? 'Enregistrement…' : 'Enregistrer' }}
     </button>
-    <button type="button" [disabled]="!hasChanges() || saveStatus() === 'saving'" (click)="cancel()">
+    <button
+      type="button"
+      [disabled]="!vm.hasChanges() || vm.saveStatus() === 'saving'"
+      (click)="vm.cancel()">
       Annuler
     </button>
 
     <p class="status" aria-live="polite">
-      @switch (saveStatus()) {
+      @switch (vm.saveStatus()) {
         @case ('saved') { Profil enregistré. }
         @case ('error') { <span class="error">L'enregistrement a échoué, réessayez.</span> }
         @default {
-          @if (hasChanges()) { Modifications non enregistrées. }
+          @if (vm.hasChanges()) { Modifications non enregistrées. }
         }
       }
     </p>

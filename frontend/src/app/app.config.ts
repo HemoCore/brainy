@@ -7,6 +7,8 @@ import { CatalogGateway } from './core/catalog/ports/catalog.gateway';
 import { HttpCatalogGateway } from './core/catalog/adapters/http-catalog.gateway';
 import { CourseGateway } from './core/course/ports/course.gateway';
 import { HttpCourseGateway } from './core/course/adapters/http-course.gateway';
+import { ProfileGateway } from './core/profile/ports/profile.gateway';
+import { HttpProfileGateway } from './core/profile/adapters/http-profile.gateway';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,6 +18,7 @@ export const appConfig: ApplicationConfig = {
 
     // Ports → adapters
     { provide: CatalogGateway, useClass: HttpCatalogGateway },
-    { provide: CourseGateway, useClass: HttpCourseGateway }
+    { provide: CourseGateway, useClass: HttpCourseGateway },
+    { provide: ProfileGateway, useClass: HttpProfileGateway }
   ]
 };
