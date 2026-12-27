@@ -3,9 +3,9 @@ import { firstValueFrom } from 'rxjs';
 import { CatalogService } from '../../services/catalog.service';
 import { GoalService } from '../../services/goal.service';
 import { ProfileService } from '../../services/profile.service';
-import { Domain } from '../../models/domain';
+import { Domain } from '../../core/catalog/models/domain';
 import { Goal } from '../../models/goal';
-import { Skill } from '../../models/skill';
+import { Skill } from '../../core/catalog/models/skill';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 

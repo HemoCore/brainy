@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Domain } from '../models/domain';
-import { Skill } from '../models/skill';
+import { Domain } from '../core/catalog/models/domain';
+import { Skill } from '../core/catalog/models/skill';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
