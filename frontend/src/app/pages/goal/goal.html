@@ -2,20 +2,20 @@
   <h1>Mon objectif</h1>
   <p class="intro">Choisissez la compétence que vous voulez acquérir : votre parcours vous y mènera.</p>
 
-  @if (goal.error() || domains.error()) {
+  @if (vm.loadError()) {
     <p class="error" role="alert">
       Impossible de charger votre objectif. Vérifiez que le back-end tourne sur le port 8080.
     </p>
   }
 
   <section class="current" aria-live="polite">
-    @if (goal.isLoading()) {
+    @if (vm.goalLoading()) {
       <p>Chargement de votre objectif…</p>
-    } @else if (selected(); as selected) {
+    } @else if (vm.selected(); as selected) {
       <p>
-        Objectif {{ hasChanges() ? 'choisi' : 'actuel' }} : <strong>{{ selected.skillName }}</strong>
+        Objectif {{ vm.hasChanges() ? 'choisi' : 'actuel' }} : <strong>{{ selected.skillName }}</strong>
       </p>
-      @if (selectedIsKnown()) {
+      @if (vm.selectedIsKnown()) {
         <p class="warning">
           Vous avez déjà déclaré maîtriser {{ selected.skillName }} : votre parcours sera vide.
           Choisissez plutôt une compétence à acquérir.
@@ -27,42 +27,42 @@
   </section>
 
   <nav class="domains" aria-label="Domaines">
-    @for (domain of domains.value(); track domain.id) {
+    @for (domain of vm.domains(); track domain.id) {
       <button
         type="button"
-        [class.active]="domain.id === selectedDomainId()"
-        [attr.aria-pressed]="domain.id === selectedDomainId()"
-        (click)="selectDomain(domain)">
+        [class.active]="domain.id === vm.selectedDomainId()"
+        [attr.aria-pressed]="domain.id === vm.selectedDomainId()"
+        (click)="vm.selectDomain(domain)">
         {{ domain.name }}
       </button>
     }
   </nav>
 
-  @if (skills.isLoading()) {
+  @if (vm.skillsLoading()) {
     <p>Chargement des compétences…</p>
-  } @else if (skills.error()) {
+  } @else if (vm.skillsError()) {
     <p class="error" role="alert">Impossible de charger les compétences de ce domaine.</p>
   } @else {
     <ul class="skills" role="radiogroup" aria-label="Compétence visée">
-      @for (skill of skills.value(); track skill.id) {
-        <li [class.chosen]="selected()?.skillId === skill.id">
+      @for (skill of vm.skills(); track skill.id) {
+        <li [class.chosen]="vm.selected()?.skillId === skill.id">
           <label>
             <input
               type="radio"
               name="goal"
               [attr.aria-label]="skill.name"
-              [checked]="selected()?.skillId === skill.id"
-              (change)="choose(skill)" />
+              [checked]="vm.selected()?.skillId === skill.id"
+              (change)="vm.choose(skill)" />
             <span>
               <strong>
                 {{ skill.name }}
-                @if (knownIds().has(skill.id)) {
+                @if (vm.knownIds().has(skill.id)) {
                   <em class="badge">Déjà acquise</em>
                 }
               </strong>
               <small>{{ skill.description }}</small>
               @if (skill.prerequisiteIds.length > 0) {
-                <small class="prerequisites">Prérequis : {{ prerequisiteNames(skill) }}</small>
+                <small class="prerequisites">Prérequis : {{ vm.prerequisiteNames(skill) }}</small>
               }
             </span>
           </label>
@@ -77,20 +77,23 @@
     <button
       type="button"
       class="primary"
-      [disabled]="!hasChanges() || saveStatus() === 'saving'"
-      (click)="save()">
-      {{ saveStatus() === 'saving' ? 'Enregistrement…' : 'Enregistrer' }}
+      [disabled]="!vm.hasChanges() || vm.saveStatus() === 'saving'"
+      (click)="vm.save()">
+      {{ vm.saveStatus() === 'saving' ? 'Enregistrement…' : 'Enregistrer' }}
     </button>
-    <button type="button" [disabled]="!hasChanges() || saveStatus() === 'saving'" (click)="cancel()">
+    <button
+      type="button"
+      [disabled]="!vm.hasChanges() || vm.saveStatus() === 'saving'"
+      (click)="vm.cancel()">
       Annuler
     </button>
 
     <p class="status" aria-live="polite">
-      @switch (saveStatus()) {
+      @switch (vm.saveStatus()) {
         @case ('saved') { Objectif enregistré. }
         @case ('error') { <span class="error">L'enregistrement a échoué, réessayez.</span> }
         @default {
-          @if (hasChanges()) { Modification non enregistrée. }
+          @if (vm.hasChanges()) { Modification non enregistrée. }
         }
       }
     </p>
