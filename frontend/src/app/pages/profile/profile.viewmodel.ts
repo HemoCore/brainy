@@ -1,44 +1,28 @@
 import { Injectable, computed, inject, linkedSignal, resource, signal } from '@angular/core';
-import { Domain } from '../../core/catalog/models/domain';
 import { Skill } from '../../core/catalog/models/skill';
-import { GetDomains } from '../../core/catalog/usecases/get-domains';
-import { GetSkillsOfDomain } from '../../core/catalog/usecases/get-skills-of-domain';
 import { UserSkill } from '../../core/profile/models/user-skill';
 import { GetKnownSkills } from '../../core/profile/usecases/get-known-skills';
 import { SetKnownSkills } from '../../core/profile/usecases/set-known-skills';
 import { errorOf, ok, valueOf } from '../../core/shared/result';
+import { DomainSkillBrowser } from '../shared/domain-skill-browser';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 @Injectable()
 export class ProfileViewModel {
-  private readonly getDomains = inject(GetDomains);
-  private readonly getSkillsOfDomain = inject(GetSkillsOfDomain);
   private readonly getKnownSkills = inject(GetKnownSkills);
   private readonly setKnownSkills = inject(SetKnownSkills);
+
+  readonly browser = new DomainSkillBrowser();
 
   /** Skills saved in the back-end. */
   private readonly knownSkillsResource = resource({ loader: () => this.getKnownSkills.execute() });
   readonly knownSkills = computed(() => valueOf(this.knownSkillsResource.value(), []));
   readonly knownSkillsLoading = this.knownSkillsResource.isLoading;
 
-  private readonly domainsResource = resource({ loader: () => this.getDomains.execute() });
-  readonly domains = computed(() => valueOf(this.domainsResource.value(), []));
-
   readonly loadError = computed(
-    () => errorOf(this.knownSkillsResource.value()) ?? errorOf(this.domainsResource.value())
+    () => errorOf(this.knownSkillsResource.value()) ?? this.browser.domainsError()
   );
-
-  /** First domain by default, then the one chosen by the learner. */
-  readonly selectedDomainId = linkedSignal<number | null>(() => this.domains()[0]?.id ?? null);
-
-  private readonly skillsResource = resource({
-    params: () => this.selectedDomainId() ?? undefined,
-    loader: ({ params }) => this.getSkillsOfDomain.execute(params)
-  });
-  readonly skills = computed(() => valueOf(this.skillsResource.value(), []));
-  readonly skillsLoading = this.skillsResource.isLoading;
-  readonly skillsError = computed(() => errorOf(this.skillsResource.value()));
 
   /** Selection being edited: starts again from the saved skills on every reload. */
   readonly selection = linkedSignal<UserSkill[]>(() => this.knownSkills());
@@ -55,10 +39,6 @@ export class ProfileViewModel {
   );
 
   readonly saveStatus = signal<SaveStatus>('idle');
-
-  selectDomain(domain: Domain): void {
-    this.selectedDomainId.set(domain.id);
-  }
 
   toggle(skill: Skill | UserSkill): void {
     this.saveStatus.set('idle');

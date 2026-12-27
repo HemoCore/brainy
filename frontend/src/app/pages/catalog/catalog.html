@@ -2,42 +2,42 @@
   <h1>Catalogue</h1>
   <p class="intro">Choisissez un domaine pour découvrir ses compétences.</p>
 
-  @if (vm.domainsError()) {
+  @if (vm.browser.domainsError()) {
     <p class="error" role="alert">
       Impossible de charger le catalogue. Vérifiez que le back-end tourne sur le port 8080.
     </p>
-  } @else if (vm.domainsLoading()) {
+  } @else if (vm.browser.domainsLoading()) {
     <p>Chargement des domaines…</p>
   }
 
   <nav class="domains" aria-label="Domaines">
-    @for (domain of vm.domains(); track domain.id) {
+    @for (domain of vm.browser.domains(); track domain.id) {
       <button
         type="button"
-        [class.active]="domain.id === vm.selectedDomainId()"
-        [attr.aria-pressed]="domain.id === vm.selectedDomainId()"
-        (click)="vm.selectDomain(domain)">
+        [class.active]="domain.id === vm.browser.selectedDomainId()"
+        [attr.aria-pressed]="domain.id === vm.browser.selectedDomainId()"
+        (click)="vm.browser.selectDomain(domain)">
         {{ domain.name }}
       </button>
     }
   </nav>
 
-  @if (vm.selectedDomain(); as domain) {
+  @if (vm.browser.selectedDomain(); as domain) {
     <section>
       <h2>{{ domain.name }}</h2>
 
-      @if (vm.skillsLoading()) {
+      @if (vm.browser.skillsLoading()) {
         <p>Chargement des compétences…</p>
-      } @else if (vm.skillsError()) {
+      } @else if (vm.browser.skillsError()) {
         <p class="error" role="alert">Impossible de charger les compétences de ce domaine.</p>
       } @else {
         <ul class="skills">
-          @for (skill of vm.skills(); track skill.id) {
+          @for (skill of vm.browser.skills(); track skill.id) {
             <li>
               <h3>{{ skill.name }}</h3>
               <p>{{ skill.description }}</p>
               @if (skill.prerequisiteIds.length > 0) {
-                <p class="prerequisites">Prérequis : {{ vm.prerequisiteNames(skill) }}</p>
+                <p class="prerequisites">Prérequis : {{ vm.browser.prerequisiteNames(skill) }}</p>
               }
             </li>
           } @empty {

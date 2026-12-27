@@ -31,24 +31,24 @@
   </section>
 
   <nav class="domains" aria-label="Domaines">
-    @for (domain of vm.domains(); track domain.id) {
+    @for (domain of vm.browser.domains(); track domain.id) {
       <button
         type="button"
-        [class.active]="domain.id === vm.selectedDomainId()"
-        [attr.aria-pressed]="domain.id === vm.selectedDomainId()"
-        (click)="vm.selectDomain(domain)">
+        [class.active]="domain.id === vm.browser.selectedDomainId()"
+        [attr.aria-pressed]="domain.id === vm.browser.selectedDomainId()"
+        (click)="vm.browser.selectDomain(domain)">
         {{ domain.name }}
       </button>
     }
   </nav>
 
-  @if (vm.skillsLoading()) {
+  @if (vm.browser.skillsLoading()) {
     <p>Chargement des compétences…</p>
-  } @else if (vm.skillsError()) {
+  } @else if (vm.browser.skillsError()) {
     <p class="error" role="alert">Impossible de charger les compétences de ce domaine.</p>
   } @else {
     <ul class="skills">
-      @for (skill of vm.skills(); track skill.id) {
+      @for (skill of vm.browser.skills(); track skill.id) {
         <li>
           <label>
             <input

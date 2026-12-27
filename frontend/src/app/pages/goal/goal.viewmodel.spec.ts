@@ -63,6 +63,6 @@ describe('GoalViewModel', () => {
 
     expect(vm.saveStatus()).toBe('error');
     expect(vm.selected()?.skillId).toBe(HTML.id);
-    expect(vm.prerequisiteNames(CSS)).toBe('HTML');
+    expect(vm.browser.prerequisiteNames(CSS)).toBe('HTML');
   });
 });
