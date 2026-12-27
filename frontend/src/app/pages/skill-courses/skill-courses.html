@@ -1,14 +1,14 @@
 <main class="skill-courses">
   <a routerLink="/learning-path" class="back">← Mon parcours</a>
-  <h1>Cours : {{ name() ?? 'compétence' }}</h1>
+  <h1>Cours : {{ vm.skillName() ?? 'compétence' }}</h1>
 
-  @if (courses.isLoading()) {
+  @if (vm.loading()) {
     <p>Chargement des cours…</p>
-  } @else if (courses.error()) {
+  } @else if (vm.error()) {
     <p class="error" role="alert">Impossible de charger les cours de cette compétence.</p>
   } @else {
     <ul class="courses">
-      @for (course of courses.value(); track course.id) {
+      @for (course of vm.courses(); track course.id) {
         <li>
           <a [routerLink]="['/courses', course.id]">{{ course.title }}</a>
         </li>

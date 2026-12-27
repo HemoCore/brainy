@@ -5,6 +5,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { routes } from './app.routes';
 import { CatalogGateway } from './core/catalog/ports/catalog.gateway';
 import { HttpCatalogGateway } from './core/catalog/adapters/http-catalog.gateway';
+import { CourseGateway } from './core/course/ports/course.gateway';
+import { HttpCourseGateway } from './core/course/adapters/http-course.gateway';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +15,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
 
     // Ports → adapters
-    { provide: CatalogGateway, useClass: HttpCatalogGateway }
+    { provide: CatalogGateway, useClass: HttpCatalogGateway },
+    { provide: CourseGateway, useClass: HttpCourseGateway }
   ]
 };

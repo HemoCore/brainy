@@ -1,25 +1,21 @@
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, input, numberAttribute } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CourseService } from '../../services/course.service';
+import { CourseViewModel } from './course.viewmodel';
 
 @Component({
   selector: 'app-course',
   imports: [RouterLink],
   templateUrl: './course.html',
-  styleUrl: './course.scss'
+  styleUrl: './course.scss',
+  providers: [CourseViewModel]
 })
 export class CoursePage {
-  private readonly courseService = inject(CourseService);
+  protected readonly vm = inject(CourseViewModel);
 
-  /** Vient de l'adresse /courses/:id. */
+  /** From the URL /courses/:id. */
   readonly id = input.required({ transform: numberAttribute });
 
-  readonly course = this.courseService.courseResource(this.id);
-
-  /** Le back-end répond 404 si le cours n'existe pas. */
-  readonly notFound = computed(() => {
-    const error = this.course.error();
-    return error instanceof HttpErrorResponse && error.status === 404;
-  });
+  constructor() {
+    this.vm.connect(this.id);
+  }
 }
