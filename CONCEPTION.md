@@ -19,7 +19,9 @@ Le back-end suit une architecture hexagonale (ports et adaptateurs) dans `com.br
 | Infrastructure | `infrastructure.persistence.entity` | Entités JPA (tables) |
 | Infrastructure | `infrastructure.persistence.springdata` | Interfaces Spring Data (`JpaRepository`) |
 | Infrastructure | `infrastructure.persistence.adapter` | Implémentations des ports, avec `toDomain()` / `toEntity()` |
-| Infrastructure | `infrastructure.config` | Configuration technique (CORS…) |
+| Infrastructure | `infrastructure.persistence.migration` | Migrations Flyway écrites en Java |
+| Infrastructure | `infrastructure.security` | Chiffrement des mots de passe (BCrypt) et tokens JWT |
+| Infrastructure | `infrastructure.config` | Configuration technique (CORS, règles d'accès) |
 | Présentation | `presentation.controller` | Endpoints REST |
 | Présentation | `presentation.dto` | Objets JSON échangés avec Angular |
 
@@ -82,7 +84,11 @@ Le fil complet `GET /api/domains` sert d'exemple de référence pour toutes les 
                 └─────┤ app_user     ├──────┘
                       ├──────────────┤
                       │ id           │
-                      │ name         │
+                      │ first_name   │
+                      │ last_name    │
+                      │ email        │
+                      │ password_hash│
+                      │ role         │
                       └──────────────┘
 ```
 
@@ -94,7 +100,7 @@ Lecture : `1    *` signifie « un … pour plusieurs … ». Par exemple, un dom
 | `skill` | `id`, `name`, `description`, `domain_id` | `Skill` | Une compétence appartient à un domaine |
 | `skill_prerequisite` | `skill_id`, `prerequisite_id` | — | Relation `@ManyToMany` de `Skill` vers elle-même |
 | `course` | `id`, `title`, `content`, `skill_id` | `Course` | Contenu textuel pour le MVP |
-| `app_user` | `id`, `name` | `User` | Utilisateur de test d'id `1`, sans authentification |
+| `app_user` | `id`, `first_name`, `last_name`, `email`, `password_hash`, `role` | `Account` (connexion), `User` (profil) | Email unique, en minuscules. Rôle : `LEARNER`, `TRAINER` ou `ADMIN` |
 | `user_skill` | `user_id`, `skill_id` | — | Compétences déjà connues  |
 | `goal` | `id`, `user_id`, `skill_id` | `Goal` | Un seul objectif par utilisateur au Sprint 1  |
 
@@ -102,14 +108,55 @@ La table des utilisateurs s'appelle `app_user` et non `user`, car `user` est un 
 dans `UserEntity`, utiliser `@Table(name = "app_user")`.
 
 Le schéma et les données de démonstration sont créés par les migrations Flyway de
-`src/main/resources/db/migration` (`V1__init.sql`, puis `V2__demo_data.sql`), exécutées une seule fois par base.
+`src/main/resources/db/migration` (`V1__init.sql`, `V2__demo_data.sql`, `V3__user_accounts.sql`), exécutées une seule fois par base.
+Le compte administrateur est créé par une migration Java (`V4__create_admin_account`), qui lit son mot de passe
+dans l'environnement.
 Hibernate ne modifie pas les tables : il vérifie qu'elles correspondent aux entités (`ddl-auto=validate`).
 La règle à suivre pour changer le schéma est dans le [README](README.md#modifier-le-schéma-de-la-base).
 
 ## 3. Contrat d'API
 
 URL de base : `http://localhost:8080/api`. Toutes les réponses sont en JSON.
-Sans authentification, `user` désigne toujours l'utilisateur de test (id `1`).
+`user` désigne l'utilisateur connecté, identifié par son token.
+
+### US01 — Comptes et accès
+
+`POST /auth/register` : crée un compte et renvoie `201 Created`. `role` vaut `LEARNER` ou `TRAINER`.
+Mot de passe : 8 caractères minimum, 72 octets maximum (limite de BCrypt).
+
+```json
+{ "firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.org", "password": "…", "role": "LEARNER" }
+```
+
+```json
+{ "id": 3, "firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.org", "role": "LEARNER" }
+```
+
+`POST /auth/login` : renvoie un token JWT valable 1 heure.
+
+```json
+{ "email": "ada@example.org", "password": "…" }
+```
+
+```json
+{
+  "token": "eyJ…",
+  "expiresAt": "2027-01-01T10:00:00Z",
+  "user": { "id": 3, "firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.org", "role": "LEARNER" }
+}
+```
+
+Le token contient l'id (`sub`), le rôle (`role`) et la date d'expiration (`exp`). Il est à renvoyer à chaque appel :
+`Authorization: Bearer <token>`. Ne pas l'envoyer sur `/auth/**` : un token expiré y serait refusé.
+Il n'y a pas d'endpoint de déconnexion : le front supprime le token.
+
+| Chemin | Accès |
+| --- | --- |
+| `POST /auth/register`, `POST /auth/login` | Public |
+| `/user/**` (profil, objectif, parcours) | `LEARNER` |
+| `/trainer/**` | `TRAINER` |
+| `/admin/**` | `ADMIN` |
+| Tout le reste (catalogue, cours) | Tout utilisateur connecté |
 
 ### US04 — Catalogue
 
@@ -193,6 +240,11 @@ Toutes les erreurs sont renvoyées au format `ProblemDetail` (champs `status`, `
 | --- | --- | --- |
 | `204 No Content` | Aucun objectif défini (`GET /user/goal`) : ce n'est pas une erreur | `GetGoal` renvoie un `Optional` vide |
 | `400 Bad Request` | Corps de requête invalide ou illisible (champ manquant, JSON mal formé) | `@Valid` sur les records de requête |
+| `400 Bad Request` | Inscription avec le rôle `ADMIN` | `RoleNotAllowedException` |
+| `401 Unauthorized` | Email ou mot de passe incorrect | `InvalidCredentialsException` |
+| `401 Unauthorized` | Token absent, invalide ou expiré | `SecurityConfig` |
+| `403 Forbidden` | Rôle insuffisant | `SecurityConfig` |
 | `404 Not Found` | Domaine, compétence, cours ou utilisateur inexistant | `ResourceNotFoundException` |
 | `409 Conflict` | Parcours demandé sans objectif défini | `GoalNotDefinedException` |
+| `409 Conflict` | Email déjà utilisé à l'inscription | `EmailAlreadyUsedException` |
  
