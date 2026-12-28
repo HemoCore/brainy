@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Données de démonstration
--- Rechargées à chaque démarrage (spring.jpa.hibernate.ddl-auto=create-drop).
+-- Insérées une seule fois par Flyway, à la création de la base.
 -- =====================================================================
 
 -- Domaines

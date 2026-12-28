@@ -45,7 +45,7 @@ cd backend
 ```
 
 L'API est disponible sur `http://localhost:8080/api`.
-Les tables et les données de démonstration sont recréées à chaque démarrage.
+Au premier démarrage, Flyway crée les tables et insère les données de démonstration. Les données sont ensuite conservées d'un démarrage du back-end à l'autre.
 
 ### 3. Front-end (Angular)
 
@@ -60,5 +60,23 @@ L'application est disponible sur `http://localhost:4200`.
 ### Arrêter le projet
 
 ```bash
-docker compose down
+docker compose stop
+```
+
+## Modifier le schéma de la base
+
+**Toute modification du schéma passe par une nouvelle migration Flyway**, dans `backend/src/main/resources/db/migration`.
+
+- Nom du fichier : `V<numéro>__<description>.sql`, avec le numéro suivant et deux tirets bas (ex. `V3__add_user_email.sql`).
+- Ne jamais modifier une migration déjà fusionnée dans `develop` : Flyway refuse de démarrer si un script déjà exécuté a changé.
+- Mettre à jour l'entité JPA dans la même Pull Request : au démarrage, Hibernate vérifie qu'elle correspond aux tables (`ddl-auto=validate`).
+- Si deux branches ajoutent le même numéro, la deuxième fusionnée renumérote sa migration.
+
+### Repartir d'une base vide
+
+Nécessaire si la base date d'avant Flyway (erreur `Found non-empty schema(s) "public" but no schema history table`), ou pour retrouver les données de démonstration d'origine. **Toutes les données locales sont effacées** :
+
+```bash
+docker compose down -v
+docker compose up -d
 ```

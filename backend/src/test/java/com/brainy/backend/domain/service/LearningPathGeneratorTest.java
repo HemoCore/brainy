@@ -17,7 +17,7 @@ class LearningPathGeneratorTest {
 
     private final LearningPathGenerator generator = new LearningPathGenerator();
 
-    // Même graphe que les données de démonstration (data.sql).
+    // Même graphe que les données de démonstration (V2__demo_data.sql).
     private static final Skill HTML = skill(1L, "HTML");
     private static final Skill CSS = skill(2L, "CSS", 1L);
     private static final Skill JAVASCRIPT = skill(3L, "JavaScript", 1L, 2L);
