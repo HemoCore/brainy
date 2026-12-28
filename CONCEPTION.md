@@ -101,8 +101,10 @@ Lecture : `1    *` signifie « un … pour plusieurs … ». Par exemple, un dom
 La table des utilisateurs s'appelle `app_user` et non `user`, car `user` est un mot réservé de PostgreSQL :
 dans `UserEntity`, utiliser `@Table(name = "app_user")`.
 
-Les données de démonstration sont chargées par `src/main/resources/data.sql` à chaque démarrage
-(`ddl-auto=create-drop`). Le passage à des migrations Flyway est prévu plus tard (BR-46).
+Le schéma et les données de démonstration sont créés par les migrations Flyway de
+`src/main/resources/db/migration` (`V1__init.sql`, puis `V2__demo_data.sql`), exécutées une seule fois par base.
+Hibernate ne modifie pas les tables : il vérifie qu'elles correspondent aux entités (`ddl-auto=validate`).
+La règle à suivre pour changer le schéma est dans le [README](README.md#modifier-le-schéma-de-la-base).
 
 ## 3. Contrat d'API
 

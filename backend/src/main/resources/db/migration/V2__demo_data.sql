@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Données de démonstration
--- Rechargées à chaque démarrage (spring.jpa.hibernate.ddl-auto=create-drop).
+-- Insérées une seule fois par Flyway, à la création de la base.
 -- =====================================================================
 
 -- Domaines
@@ -52,7 +52,7 @@ INSERT INTO app_user (id, name) VALUES
     (1, 'Utilisateur de test');
 
 -- Aucune compétence connue ni objectif au départ :
-
+-- ils sont choisis par l'apprenant dans l'application (US02 et US03).
 
 -- Recaler les compteurs d'identifiants après les insertions avec id explicite,
 -- pour que les prochaines insertions par l'application ne créent pas de doublon.
