@@ -58,3 +58,9 @@ CREATE TABLE goal (
     CONSTRAINT fk_goal_user FOREIGN KEY (user_id) REFERENCES app_user (id),
     CONSTRAINT fk_goal_skill FOREIGN KEY (skill_id) REFERENCES skill (id)
 );
+
+-- Index sur les clés étrangères : PostgreSQL ne les crée pas automatiquement.
+-- (goal.user_id est déjà indexé par sa contrainte unique.)
+CREATE INDEX idx_skill_domain_id ON skill (domain_id);
+CREATE INDEX idx_course_skill_id ON course (skill_id);
+CREATE INDEX idx_goal_skill_id   ON goal (skill_id);
