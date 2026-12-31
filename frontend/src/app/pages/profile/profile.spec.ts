@@ -62,12 +62,15 @@ describe('ProfilePage', () => {
     expect(checkboxes(element)[0].checked).toBe(true);
   });
 
-  it('shows an error when the profile cannot be loaded', async () => {
+  it('shows an error and blocks editing when the profile cannot be loaded', async () => {
     profile.failure = { kind: 'network' };
     const { element } = await render();
 
     expect(element.querySelector('.error')?.textContent).toContain(
       'Impossible de charger votre profil'
     );
+    expect(checkboxes(element).length).toBeGreaterThan(0);
+    expect(checkboxes(element).every((box) => box.disabled)).toBe(true);
+    expect(button(element, 'Enregistrer').disabled).toBe(true);
   });
 });

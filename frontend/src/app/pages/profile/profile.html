@@ -55,6 +55,7 @@
               type="checkbox"
               [attr.aria-label]="skill.name"
               [checked]="vm.selectedIds().has(skill.id)"
+              [disabled]="!vm.canEdit()"
               (change)="vm.toggle(skill)" />
             <span>
               <strong>{{ skill.name }}</strong>
@@ -72,7 +73,7 @@
     <button
       type="button"
       class="primary"
-      [disabled]="!vm.hasChanges() || vm.saveStatus() === 'saving'"
+      [disabled]="!vm.canEdit() || !vm.hasChanges() || vm.saveStatus() === 'saving'"
       (click)="vm.save()">
       {{ vm.saveStatus() === 'saving' ? 'Enregistrement…' : 'Enregistrer' }}
     </button>

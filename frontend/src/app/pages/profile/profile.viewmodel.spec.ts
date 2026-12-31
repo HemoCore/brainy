@@ -44,6 +44,20 @@ describe('ProfileViewModel', () => {
     expect(vm.hasChanges()).toBe(false);
   });
 
+  it('does not save when the profile failed to load, so saved skills are not erased', async () => {
+    profile.failure = { kind: 'network' };
+    const failedVm = TestBed.runInInjectionContext(() => new ProfileViewModel());
+    await settle();
+    expect(failedVm.canEdit()).toBe(false);
+
+    profile.failure = null;
+    failedVm.toggle(CSS);
+    await failedVm.save();
+
+    expect(profile.knownSkills).toEqual([HTML]);
+    expect(failedVm.saveStatus()).toBe('idle');
+  });
+
   it('keeps the selection and reports an error when saving fails', async () => {
     vm.toggle(CSS);
     profile.failure = { kind: 'network' };
