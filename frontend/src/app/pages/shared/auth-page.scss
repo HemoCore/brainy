@@ -1,0 +1,31 @@
+/* Login and registration pages, from the BR-51 mockups. */
+main { display: grid; place-items: center; box-sizing: border-box; min-height: 100vh; padding: 1.5rem 1rem; background: radial-gradient(at 50% 0%, #f1ebff 0%, #f8f9fd 70%); color: #19172d; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 0.875rem; line-height: 1.25rem; }
+.card { box-sizing: border-box; width: 100%; max-width: 27.5rem; padding: 2rem; border: 1px solid #e9e7f0; border-radius: 20px; background: #fff; box-shadow: 0 2px 4px rgb(37 32 80 / 2%); }
+.brand { margin: 0; text-align: center; font-size: 1.75rem; font-weight: 800; line-height: 2.25rem; letter-spacing: -0.065em; }
+h1 { margin: 0.75rem 0 1.25rem; text-align: center; font-size: 2rem; font-weight: 800; line-height: 2.5rem; letter-spacing: -0.05em; }
+
+form { display: grid; gap: 1rem; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.field { display: grid; align-content: start; gap: 0.25rem; min-width: 0; }
+.field label, legend { font-weight: 700; }
+.field input { box-sizing: border-box; width: 100%; height: 2.75rem; padding: 0 0.75rem; border: 1px solid #cec9de; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-weight: 600; }
+.field input[aria-invalid='true'] { border-color: #af3136; }
+.field small { color: #5f5b73; font-size: inherit; }
+app-field-error { color: #a62734; font-weight: 700; }
+
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { margin-bottom: 0.25rem; padding: 0; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.roles label { position: relative; display: grid; place-items: center; min-height: 4.25rem; padding: 0.5rem 0.625rem; box-sizing: border-box; border: 1px solid #e9e7f0; border-radius: 12px; background: #f8f9fd; font-weight: 800; text-align: center; cursor: pointer; }
+.roles label:has(:checked) { border-color: #5545e7; background: #edeaff; color: #4835be; }
+/* The whole card is the radio button: invisible, but still reachable with the keyboard. */
+.roles input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+button { min-height: 3rem; padding: 0 1.25rem; border: 0; border-radius: 16px; background: #5545e7; box-shadow: inset 0 -4px 0 #3b2aa8; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+input:focus-visible, button:focus-visible, a:focus-visible, .roles label:has(:focus-visible) { outline: 3px solid #a79df5; outline-offset: 2px; }
+
+.failure { margin: 0; padding: 0.625rem 0.75rem; border-radius: 12px; background: #ffebe9; color: #8f2430; font-weight: 700; }
+.notice { margin: 0 0 1rem; padding: 0.625rem 0.75rem; border-radius: 12px; background: #edeaff; color: #4835be; font-weight: 700; }
+.switch { margin: 1rem 0 0; text-align: center; color: #5f5b73; }
+.switch a { color: #4835be; font-weight: 800; text-decoration: none; }

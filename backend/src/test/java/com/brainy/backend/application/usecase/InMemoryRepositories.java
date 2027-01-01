@@ -1,8 +1,10 @@
 package com.brainy.backend.application.usecase;
 
+import com.brainy.backend.domain.model.Account;
 import com.brainy.backend.domain.model.Goal;
 import com.brainy.backend.domain.model.Skill;
 import com.brainy.backend.domain.model.User;
+import com.brainy.backend.domain.port.AccountRepository;
 import com.brainy.backend.domain.port.GoalRepository;
 import com.brainy.backend.domain.port.SkillRepository;
 import com.brainy.backend.domain.port.UserRepository;
@@ -93,6 +95,28 @@ final class InMemoryRepositories {
         public Goal save(Goal goal) {
             goalsByUser.put(goal.userId(), goal);
             return goal;
+        }
+    }
+
+    static final class Accounts implements AccountRepository {
+        private final Map<String, Account> accountsByEmail = new HashMap<>();
+
+        @Override
+        public boolean existsByEmail(String email) {
+            return accountsByEmail.containsKey(email);
+        }
+
+        @Override
+        public Optional<Account> findByEmail(String email) {
+            return Optional.ofNullable(accountsByEmail.get(email));
+        }
+
+        @Override
+        public Account create(Account account) {
+            Account created = new Account((long) accountsByEmail.size() + 1, account.firstName(), account.lastName(),
+                    account.email(), account.passwordHash(), account.role());
+            accountsByEmail.put(created.email(), created);
+            return created;
         }
     }
 }

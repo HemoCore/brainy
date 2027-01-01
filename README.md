@@ -37,7 +37,22 @@ Depuis la racine du projet :
 docker compose up -d
 ```
 
-### 2. Back-end (Spring Boot)
+### 2. Secrets locaux (une seule fois)
+
+Depuis la racine du projet, copier `.env.example` en `.env` :
+
+```bash
+cp .env.example .env
+```
+
+Puis remplir `.env`. Ce fichier est ignoré par Git : **ne jamais committer de vraies valeurs, le dépôt est public.**
+
+- `JWT_SECRET` : clé qui signe les tokens de connexion, au moins 32 caractères aléatoires.
+  Pour en générer une : `openssl rand -base64 48` (disponible dans Git Bash sous Windows).
+- `ADMIN_EMAIL` et `ADMIN_PASSWORD` : compte administrateur, créé au premier démarrage (8 caractères minimum).
+  Les modifier ensuite ne change pas le compte déjà créé.
+
+### 3. Back-end (Spring Boot)
 
 ```bash
 cd backend
@@ -47,7 +62,7 @@ cd backend
 L'API est disponible sur `http://localhost:8080/api`.
 Au premier démarrage, Flyway crée les tables et insère les données de démonstration. Les données sont ensuite conservées d'un démarrage du back-end à l'autre.
 
-### 3. Front-end (Angular)
+### 4. Front-end (Angular)
 
 ```bash
 cd frontend
@@ -67,10 +82,14 @@ docker compose stop
 
 **Toute modification du schéma passe par une nouvelle migration Flyway**, dans `backend/src/main/resources/db/migration`.
 
-- Nom du fichier : `V<numéro>__<description>.sql`, avec le numéro suivant et deux tirets bas (ex. `V3__add_user_email.sql`).
+- Nom du fichier : `V<numéro>__<description>.sql`, avec le numéro suivant et deux tirets bas (ex. `V5__add_course_level.sql`).
 - Ne jamais modifier une migration déjà fusionnée dans `develop` : Flyway refuse de démarrer si un script déjà exécuté a changé.
 - Mettre à jour l'entité JPA dans la même Pull Request : au démarrage, Hibernate vérifie qu'elle correspond aux tables (`ddl-auto=validate`).
 - Si deux branches ajoutent le même numéro, la deuxième fusionnée renumérote sa migration.
+
+### Lancer les tests du back-end
+
+`./mvnw test` utilise la base PostgreSQL locale et le fichier `.env`.
 
 ### Repartir d'une base vide
 

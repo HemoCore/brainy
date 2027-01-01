@@ -1,0 +1,47 @@
+<main>
+  <section class="card">
+    <p class="brand">brainy</p>
+    <h1>Bon retour sur Brainy</h1>
+
+    @if (vm.sessionExpired()) {
+      <p class="notice" role="status">Ta session a expiré, reconnecte-toi.</p>
+    }
+
+    <form [formRoot]="vm.form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          placeholder="toi@exemple.fr"
+          aria-describedby="email-error"
+          [attr.aria-invalid]="vm.form.email().touched() && vm.form.email().invalid()"
+          [formField]="vm.form.email" />
+        <app-field-error id="email-error" [field]="vm.form.email" />
+      </div>
+
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          aria-describedby="password-error"
+          [attr.aria-invalid]="vm.form.password().touched() && vm.form.password().invalid()"
+          [formField]="vm.form.password" />
+        <app-field-error id="password-error" [field]="vm.form.password" />
+      </div>
+
+      @if (vm.failure(); as failure) {
+        <p class="failure" role="alert">{{ failure }}</p>
+      }
+
+      <button type="submit" [disabled]="vm.form().submitting()">
+        {{ vm.form().submitting() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <p class="switch">Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
+  </section>
+</main>

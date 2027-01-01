@@ -46,6 +46,6 @@ public class JpaUserRepository implements UserRepository {
         Set<Long> knownSkillIds = entity.getKnownSkills().stream()
                 .map(SkillEntity::getId)
                 .collect(Collectors.toSet());
-        return new User(entity.getId(), entity.getName(), knownSkillIds);
+        return new User(entity.getId(), entity.getFirstName() + " " + entity.getLastName(), knownSkillIds);
     }
 }

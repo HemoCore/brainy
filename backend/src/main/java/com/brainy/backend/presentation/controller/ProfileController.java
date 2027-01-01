@@ -26,15 +26,16 @@ public class ProfileController {
     }
 
     @GetMapping("/skills")
-    public List<UserSkillDto> getKnownSkills() {
-        return getProfile.knownSkills(CurrentUser.ID).stream()
+    public List<UserSkillDto> getKnownSkills(@CurrentUserId Long userId) {
+        return getProfile.knownSkills(userId).stream()
                 .map(UserSkillDto::from)
                 .toList();
     }
 
     @PutMapping("/skills")
-    public List<UserSkillDto> updateKnownSkills(@Valid @RequestBody UpdateUserSkillsRequest request) {
-        return updateProfile.replaceKnownSkills(CurrentUser.ID, request.skillIds()).stream()
+    public List<UserSkillDto> updateKnownSkills(@CurrentUserId Long userId,
+                                                @Valid @RequestBody UpdateUserSkillsRequest request) {
+        return updateProfile.replaceKnownSkills(userId, request.skillIds()).stream()
                 .map(UserSkillDto::from)
                 .toList();
     }

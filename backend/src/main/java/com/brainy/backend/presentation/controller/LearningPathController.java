@@ -18,7 +18,7 @@ public class LearningPathController {
 
     /** Calculé à chaque appel : le parcours suit toujours le profil et l'objectif actuels. */
     @GetMapping("/learning-path")
-    public LearningPathDto getLearningPath() {
-        return LearningPathDto.from(generateLearningPath.forUser(CurrentUser.ID));
+    public LearningPathDto getLearningPath(@CurrentUserId Long userId) {
+        return LearningPathDto.from(generateLearningPath.forUser(userId));
     }
 }

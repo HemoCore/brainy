@@ -26,15 +26,16 @@ public class GoalController {
 
     /** 200 avec l'objectif, ou 204 No Content si l'apprenant n'en a pas encore. */
     @GetMapping("/goal")
-    public ResponseEntity<GoalDto> getGoal() {
-        return getGoal.skillOf(CurrentUser.ID)
+    public ResponseEntity<GoalDto> getGoal(@CurrentUserId Long userId) {
+        return getGoal.skillOf(userId)
                 .map(GoalDto::from)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PutMapping("/goal")
-    public GoalDto setGoal(@Valid @RequestBody SetGoalRequest request) {
-        return GoalDto.from(setGoal.set(CurrentUser.ID, request.skillId()));
+    public GoalDto setGoal(@CurrentUserId Long userId,
+                           @Valid @RequestBody SetGoalRequest request) {
+        return GoalDto.from(setGoal.set(userId, request.skillId()));
     }
 }

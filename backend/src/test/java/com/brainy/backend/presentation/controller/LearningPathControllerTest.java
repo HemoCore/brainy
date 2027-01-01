@@ -4,21 +4,25 @@ import com.brainy.backend.application.exception.GoalNotDefinedException;
 import com.brainy.backend.application.usecase.GenerateLearningPath;
 import com.brainy.backend.domain.model.LearningPath;
 import com.brainy.backend.domain.model.Skill;
+import com.brainy.backend.infrastructure.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 import java.util.Set;
 
+import static com.brainy.backend.presentation.controller.Learners.learner;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(LearningPathController.class)
+@Import(SecurityConfig.class)
 class LearningPathControllerTest {
 
     @Autowired
@@ -37,7 +41,7 @@ class LearningPathControllerTest {
         when(generateLearningPath.forUser(1L)).thenReturn(
                 new LearningPath(angular, false, List.of(skill(3L, "JavaScript"), skill(4L, "TypeScript"), angular)));
 
-        mockMvc.perform(get("/api/user/learning-path"))
+        mockMvc.perform(get("/api/user/learning-path").with(learner(1L)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.goal.id").value(5))
                 .andExpect(jsonPath("$.goal.name").value("Angular"))
@@ -54,7 +58,7 @@ class LearningPathControllerTest {
     void returnsEmptyStepsWhenGoalIsReached() throws Exception {
         when(generateLearningPath.forUser(1L)).thenReturn(LearningPath.reached(skill(5L, "Angular")));
 
-        mockMvc.perform(get("/api/user/learning-path"))
+        mockMvc.perform(get("/api/user/learning-path").with(learner(1L)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.goalReached").value(true))
                 .andExpect(jsonPath("$.steps").isEmpty());
@@ -64,7 +68,7 @@ class LearningPathControllerTest {
     void returnsConflictWhenNoGoalIsDefined() throws Exception {
         when(generateLearningPath.forUser(1L)).thenThrow(new GoalNotDefinedException(1L));
 
-        mockMvc.perform(get("/api/user/learning-path"))
+        mockMvc.perform(get("/api/user/learning-path").with(learner(1L)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("User 1 has no goal defined"));
     }

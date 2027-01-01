@@ -1,0 +1,86 @@
+<main>
+  <section class="card">
+    <p class="brand">brainy</p>
+    <h1>Créer ton compte</h1>
+
+    <form [formRoot]="vm.form">
+      <div class="names">
+        <div class="field">
+          <label for="firstName">Prénom</label>
+          <input
+            id="firstName"
+            type="text"
+            autocomplete="given-name"
+            placeholder="Lina"
+            aria-describedby="firstName-error"
+            [attr.aria-invalid]="vm.form.firstName().touched() && vm.form.firstName().invalid()"
+            [formField]="vm.form.firstName" />
+          <app-field-error id="firstName-error" [field]="vm.form.firstName" />
+        </div>
+
+        <div class="field">
+          <label for="lastName">Nom</label>
+          <input
+            id="lastName"
+            type="text"
+            autocomplete="family-name"
+            placeholder="Martin"
+            aria-describedby="lastName-error"
+            [attr.aria-invalid]="vm.form.lastName().touched() && vm.form.lastName().invalid()"
+            [formField]="vm.form.lastName" />
+          <app-field-error id="lastName-error" [field]="vm.form.lastName" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          placeholder="toi@exemple.fr"
+          aria-describedby="email-error"
+          [attr.aria-invalid]="vm.form.email().touched() && vm.form.email().invalid()"
+          [formField]="vm.form.email" />
+        <app-field-error id="email-error" [field]="vm.form.email" />
+      </div>
+
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="new-password"
+          aria-describedby="password-hint password-error"
+          [attr.aria-invalid]="vm.form.password().touched() && vm.form.password().invalid()"
+          [formField]="vm.form.password" />
+        <small id="password-hint">8 caractères minimum</small>
+        <app-field-error id="password-error" [field]="vm.form.password" />
+      </div>
+
+      <fieldset>
+        <legend>Choisis ton rôle</legend>
+        <div class="roles">
+          <label>
+            <input type="radio" value="LEARNER" [formField]="vm.form.role" />
+            Je veux apprendre
+          </label>
+          <label>
+            <input type="radio" value="TRAINER" [formField]="vm.form.role" />
+            Je veux enseigner
+          </label>
+        </div>
+      </fieldset>
+
+      @if (vm.failure(); as failure) {
+        <p class="failure" role="alert">{{ failure }}</p>
+      }
+
+      <button type="submit" [disabled]="vm.form().submitting()">
+        {{ vm.form().submitting() ? 'Création…' : 'Créer mon compte' }}
+      </button>
+    </form>
+
+    <p class="switch">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+  </section>
+</main>

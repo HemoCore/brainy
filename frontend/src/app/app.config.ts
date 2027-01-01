@@ -1,8 +1,13 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
+import { AuthGateway } from './core/auth/ports/auth.gateway';
+import { SessionStorage } from './core/auth/ports/session.storage';
+import { HttpAuthGateway } from './core/auth/adapters/http-auth.gateway';
+import { LocalSessionStorage } from './core/auth/adapters/local-session.storage';
+import { authInterceptor } from './core/auth/adapters/auth.interceptor';
 import { CatalogGateway } from './core/catalog/ports/catalog.gateway';
 import { HttpCatalogGateway } from './core/catalog/adapters/http-catalog.gateway';
 import { CourseGateway } from './core/course/ports/course.gateway';
@@ -18,9 +23,11 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
 
     // Ports → adapters
+    { provide: AuthGateway, useClass: HttpAuthGateway },
+    { provide: SessionStorage, useClass: LocalSessionStorage },
     { provide: CatalogGateway, useClass: HttpCatalogGateway },
     { provide: CourseGateway, useClass: HttpCourseGateway },
     { provide: ProfileGateway, useClass: HttpProfileGateway },
