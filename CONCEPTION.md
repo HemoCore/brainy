@@ -150,6 +150,9 @@ Le token contient l'id (`sub`), le rôle (`role`) et la date d'expiration (`exp`
 `Authorization: Bearer <token>`. Ne pas l'envoyer sur `/auth/**` : un token expiré y serait refusé.
 Il n'y a pas d'endpoint de déconnexion : le front supprime le token.
 
+Côté front (`core/auth`), le token et l'utilisateur sont gardés dans `localStorage` et exposés par `CurrentSession`.
+`authInterceptor` ajoute le token aux appels de l'API. Sur une réponse `401`, il supprime la session et renvoie vers `/login`.
+
 | Chemin | Accès |
 | --- | --- |
 | `POST /auth/register`, `POST /auth/login` | Public |

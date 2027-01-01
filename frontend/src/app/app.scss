@@ -3,3 +3,6 @@
 nav { display: flex; gap: 1.2rem; }
 nav a { color: #555; text-decoration: none; padding: 0.2rem 0; border-bottom: 2px solid transparent; }
 nav a.active { color: #1f3a5f; border-bottom-color: #1f3a5f; }
+
+.account { display: flex; align-items: center; gap: 0.8rem; margin-left: auto; color: #555; }
+.account button { padding: 0.4rem 0.8rem; border: 1px solid #bbb; border-radius: 0.4rem; background: #fff; font: inherit; cursor: pointer; }
