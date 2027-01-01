@@ -1,8 +1,8 @@
 <main class="learning-path">
   <div class="heading">
     <h1>Mon parcours</h1>
-    <button type="button" class="recompute" [disabled]="path.isLoading()" (click)="recompute()">
-      {{ path.isLoading() ? 'Calcul…' : 'Recalculer' }}
+    <button type="button" class="recompute" [disabled]="vm.loading()" (click)="vm.recompute()">
+      {{ vm.loading() ? 'Calcul…' : 'Recalculer' }}
     </button>
   </div>
   <p class="intro">
@@ -10,17 +10,16 @@
     Celles que vous maîtrisez déjà sont exclues.
   </p>
 
-  @if (noGoal()) {
+  @if (vm.noGoal()) {
     <p class="notice" role="status">
       Vous n'avez pas encore d'objectif.
       <a routerLink="/goal">Définissez d'abord un objectif</a> pour générer votre parcours.
     </p>
-  } @else if (path.error()) {
+  } @else if (vm.error()) {
     <p class="error" role="alert">
       Impossible de calculer votre parcours. Vérifiez que le back-end tourne sur le port 8080.
     </p>
-  } @else if (path.hasValue()) {
-    @let result = path.value();
+  } @else if (vm.path(); as result) {
     <p class="goal">Objectif : <strong>{{ result.goal.name }}</strong></p>
 
     @if (result.goalReached) {
@@ -29,7 +28,7 @@
         <a routerLink="/goal">Choisir un nouvel objectif</a>
       </p>
     } @else {
-      <p class="count">{{ stepCount() }} pour y arriver :</p>
+      <p class="count">{{ vm.stepCount() }} pour y arriver :</p>
       <ol class="steps">
         @for (step of result.steps; track step.skillId) {
           <li [class.final]="step.skillId === result.goal.id">
@@ -39,11 +38,11 @@
               <em class="badge">Objectif</em>
             }
             <a
-            class="courses-link"
-            [routerLink]="['/skills', step.skillId, 'courses']"
-            [queryParams]="{ name: step.name }">
-            Voir les cours
-          </a>
+              class="courses-link"
+              [routerLink]="['/skills', step.skillId, 'courses']"
+              [queryParams]="{ name: step.name }">
+              Voir les cours
+            </a>
           </li>
         }
       </ol>

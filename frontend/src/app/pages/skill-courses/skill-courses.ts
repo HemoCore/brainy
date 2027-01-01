@@ -1,21 +1,24 @@
 import { Component, inject, input, numberAttribute } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CourseService } from '../../services/course.service';
+import { SkillCoursesViewModel } from './skill-courses.viewmodel';
 
 @Component({
   selector: 'app-skill-courses',
   imports: [RouterLink],
   templateUrl: './skill-courses.html',
-  styleUrl: './skill-courses.scss'
+  styleUrl: './skill-courses.scss',
+  providers: [SkillCoursesViewModel]
 })
 export class SkillCoursesPage {
-  private readonly courseService = inject(CourseService);
+  protected readonly vm = inject(SkillCoursesViewModel);
 
-  /** Vient de l'adresse /skills/:skillId/courses. */
+  /** From the URL /skills/:skillId/courses. */
   readonly skillId = input.required({ transform: numberAttribute });
 
-  /** Vient du paramètre ?name=… ajouté par la page « Mon parcours ». */
+  /** From the ?name=… query parameter added by the learning path page. */
   readonly name = input<string>();
 
-  readonly courses = this.courseService.coursesOfSkillResource(this.skillId);
+  constructor() {
+    this.vm.connect(this.skillId, this.name);
+  }
 }
