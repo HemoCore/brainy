@@ -153,6 +153,11 @@ Il n'y a pas d'endpoint de déconnexion : le front supprime le token.
 Côté front (`core/auth`), le token et l'utilisateur sont gardés dans `localStorage` et exposés par `CurrentSession`.
 `authInterceptor` ajoute le token aux appels de l'API. Sur une réponse `401`, il supprime la session et renvoie vers `/login`.
 
+Chaque page a un guard dans `app.routes.ts` : `loggedOut` (connexion, inscription), `loggedIn` (catalogue, cours) ou
+`hasRole('LEARNER')` (profil, objectif, parcours). Le menu de chaque rôle est dans `menu.ts`. Pour ajouter une page
+formateur ou administrateur : une route avec `hasRole('TRAINER')` ou `hasRole('ADMIN')`, et une ligne dans ce menu.
+Les guards ne servent qu'à l'affichage : c'est l'API qui protège les données.
+
 | Chemin | Accès |
 | --- | --- |
 | `POST /auth/register`, `POST /auth/login` | Public |
